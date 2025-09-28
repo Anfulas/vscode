@@ -1,0 +1,33 @@
+version: "3.9"
+services:
+  parakeet-asr:
+    image: nvidia/parakeet-ctc-0.6b-asr:latest
+    container_name: parakeet-ctc-0.6b-asr
+    ports:
+      - "50051:50051"
+
+  fastpitch-tts:
+    image: nvidia/fastpitch-hifigan-tts:latest
+    container_name: fastpitch-hifigan-tts
+    ports:
+      - "50051:50051"
+
+  maxkb:
+    image: 1panel/maxkb
+    container_name: maxkb
+    ports:
+      - "5000:5000"  # Expose MaxKB's Q&A API
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app
+    depends_on:
+      - parakeet-asr
+      - fastpitch-tts
+      - maxkb
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app

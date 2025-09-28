@@ -1,0 +1,5 @@
+torch
+parakeet
+fastpitch
+llama3
+soundfile

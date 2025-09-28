@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # 代码镜像
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-container
+    volumes:
+      - .:/app
+    environment:
+      - MODEL_PARAKEET_URI=parakeet-container:5000
+      - MODEL_FASTPITCH_URI=fastpitch-container:5000
+      - MODEL_LLAMA3_URI=llama3-container:5000
+    depends_on:
+      - parakeet-container
+      - fastpitch-container
+      - llama3-container
+    networks:
+      - riva-network
+
+  # parakeet 模型镜像
+  parakeet-container:
+    image: nvidia/parakeet-ctc-0.6b-asr:latest
+    container_name: parakeet-container
+    ports:
+      - "5000:5000"
+    networks:
+      - riva-network
+
+  # fastpitch 模型镜像
+  fastpitch-container:
+    image: nvidia/fastpitch-hifigan-tts:latest
+    container_name: fastpitch-container
+    ports:
+      - "5001:5001"
+    networks:
+      - riva-network
+
+  # llama3 模型镜像
+  llama3-container:
+    image: llama3:latest
+    container_name: llama3-container
+    ports:
+      - "5002:5002"
+    networks:
+      - riva-network
+
+networks:
+  riva-network:
+    driver: bridge

@@ -1,0 +1,24 @@
+# 使用官方Python镜像作为基础镜像
+FROM python:3.9-slim
+
+# 设置工作目录
+WORKDIR /app
+
+# 将本地代码复制到容器中
+COPY . /app
+
+# 安装系统依赖和Python库
+RUN apt-get update && apt-get install -y \
+    git \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip install --force-reinstall git+https://github.com/nvidia-riva/python-clients.git
+
+# 设置环境变量（如果需要的话）
+# ENV API_KEY=your_api_key_here
+
+# 暴露端口（如果你的应用运行一个Web服务）
+# EXPOSE 5000
+
+# 启动应用
+CMD ["python", "your_script.py"]
